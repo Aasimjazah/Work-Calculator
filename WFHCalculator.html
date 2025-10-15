@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WFH Time Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f3f4f6;
+      color: #222;
+    }
+    h2 {
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    input {
+      padding: 8px;
+      width: 100%;
+      margin-top: 4px;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 16px;
+      padding: 10px;
+      width: 100%;
+      background: #007BFF;
+      color: white;
+      border: none;
+      font-size: 16px;
+      border-radius: 5px;
+    }
+    .result {
+      margin-top: 20px;
+      background: white;
+      padding: 15px;
+      border-radius: 5px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>WFH Time Calculator</h2>
+  
+  <label>Swipe In Time (24-hour):</label>
+  <input type="time" id="swipeIn">
+  
+  <label>Swipe Out Time (24-hour):</label>
+  <input type="time" id="swipeOut">
+  
+  <button onclick="calculateWFH()">Calculate WFH Time</button>
+  
+  <div class="result" id="result"></div>
+
+  <script>
+    function formatHM(hoursFloat) {
+      const totalMinutes = Math.round(hoursFloat * 60);
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      return `${h}h ${m}m`;
+    }
+
+    function formatTime24(dateObj) {
+      let h = dateObj.getHours();
+      let m = dateObj.getMinutes();
+      if (h < 10) h = "0" + h;
+      if (m < 10) m = "0" + m;
+      return `${h}:${m}`;
+    }
+
+    function calculateWFH() {
+      const swipeIn = document.getElementById('swipeIn').value;
+      const swipeOut = document.getElementById('swipeOut').value;
+
+      if (!swipeIn || !swipeOut) {
+        alert("Please enter both times");
+        return;
+      }
+
+      const [inHour, inMin] = swipeIn.split(':').map(Number);
+      const [outHour, outMin] = swipeOut.split(':').map(Number);
+
+      const inDate = new Date();
+      inDate.setHours(inHour, inMin, 0, 0);
+
+      const outDate = new Date();
+      outDate.setHours(outHour, outMin, 0, 0);
+
+      if (outDate < inDate) {
+        outDate.setDate(outDate.getDate() + 1); // handle overnight shifts
+      }
+
+      const officeHours = (outDate - inDate) / (1000 * 60 * 60);
+      const totalRequired = 9.5;
+      const remaining = totalRequired - officeHours;
+
+      let resultText = `<b>Office Hours:</b> ${formatHM(officeHours)}<br>`;
+      if (remaining <= 0) {
+        resultText += `<b>You already completed 9.5 hours 🎉</b>`;
+      } else {
+        const wfhStart = new Date(outDate.getTime() + 1 * 60 * 1000); // +1 min
+        const wfhEnd = new Date(wfhStart.getTime() + remaining * 60 * 60 * 1000);
+
+        resultText += `
+          <b>Remaining (WFH):</b> ${formatHM(remaining)}<br>
+          <b>WFH Start:</b> ${formatTime24(wfhStart)}<br>
+          <b>WFH End:</b> ${formatTime24(wfhEnd)}
+        `;
+      }
+
+      document.getElementById('result').innerHTML = resultText;
+    }
+  </script>
+
+</body>
+</html>
